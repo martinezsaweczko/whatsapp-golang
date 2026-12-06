@@ -22,16 +22,49 @@ definitions:
       name:
         type: string
     type: object
+  handlers.notificationErrorResponse:
+    properties:
+      error:
+        type: string
+      results:
+        items:
+          $ref: '#/definitions/handlers.notificationResult'
+        type: array
+    type: object
   handlers.notificationRequest:
     properties:
       message:
         type: string
       recipient:
+        example: "34645568517"
         type: string
+      recipients:
+        example:
+        - "34645568517"
+        - 120363420531996267@g.us
+        items:
+          type: string
+        type: array
     type: object
   handlers.notificationResponse:
     properties:
+      results:
+        items:
+          $ref: '#/definitions/handlers.notificationResult'
+        type: array
       status:
+        type: string
+    type: object
+  handlers.notificationResult:
+    properties:
+      error:
+        description: Set when failed
+        type: string
+      recipient:
+        description: Normalized JID
+        type: string
+      status:
+        description: sent or failed
         type: string
     type: object
   handlers.participantResponse:
@@ -161,7 +194,11 @@ paths:
     post:
       consumes:
       - application/json
-      description: Sends a plain text message to the given WhatsApp recipient.
+      description: Sends a plain text message to one or more WhatsApp recipients.
+        Use "recipient" (single), "recipients" (array, up to 50) or both; duplicates
+        are sent once. All recipients are validated before anything is sent. Returns
+        202 when every message was sent, 207 when some failed and 502 when all failed,
+        with per-recipient results.
       parameters:
       - description: Notification
         in: body
@@ -176,6 +213,10 @@ paths:
           description: Accepted
           schema:
             $ref: '#/definitions/handlers.notificationResponse'
+        "207":
+          description: Multi-Status
+          schema:
+            $ref: '#/definitions/handlers.notificationResponse'
         "400":
           description: Bad Request
           schema:
@@ -183,7 +224,7 @@ paths:
         "502":
           description: Bad Gateway
           schema:
-            $ref: '#/definitions/handlers.errorResponse'
+            $ref: '#/definitions/handlers.notificationErrorResponse'
       summary: Send a WhatsApp notification
       tags:
       - Whatsapp

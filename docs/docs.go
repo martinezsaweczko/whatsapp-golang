@@ -83,7 +83,7 @@ const docTemplate = `{
         },
         "/api/v1/notifications": {
             "post": {
-                "description": "Sends a plain text message to the given WhatsApp recipient.",
+                "description": "Sends a plain text message to one or more WhatsApp recipients. Use \"recipient\" (single), \"recipients\" (array, up to 50) or both; duplicates are sent once. All recipients are validated before anything is sent. Returns 202 when every message was sent, 207 when some failed and 502 when all failed, with per-recipient results.",
                 "consumes": [
                     "application/json"
                 ],
@@ -112,6 +112,12 @@ const docTemplate = `{
                             "$ref": "#/definitions/handlers.notificationResponse"
                         }
                     },
+                    "207": {
+                        "description": "Multi-Status",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.notificationResponse"
+                        }
+                    },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
@@ -121,7 +127,7 @@ const docTemplate = `{
                     "502": {
                         "description": "Bad Gateway",
                         "schema": {
-                            "$ref": "#/definitions/handlers.errorResponse"
+                            "$ref": "#/definitions/handlers.notificationErrorResponse"
                         }
                     }
                 }
@@ -581,6 +587,20 @@ const docTemplate = `{
                 }
             }
         },
+        "handlers.notificationErrorResponse": {
+            "type": "object",
+            "properties": {
+                "error": {
+                    "type": "string"
+                },
+                "results": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/handlers.notificationResult"
+                    }
+                }
+            }
+        },
         "handlers.notificationRequest": {
             "type": "object",
             "properties": {
@@ -588,14 +608,48 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "recipient": {
-                    "type": "string"
+                    "type": "string",
+                    "example": "34645568517"
+                },
+                "recipients": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "example": [
+                        "34645568517",
+                        "120363420531996267@g.us"
+                    ]
                 }
             }
         },
         "handlers.notificationResponse": {
             "type": "object",
             "properties": {
+                "results": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/handlers.notificationResult"
+                    }
+                },
                 "status": {
+                    "type": "string"
+                }
+            }
+        },
+        "handlers.notificationResult": {
+            "type": "object",
+            "properties": {
+                "error": {
+                    "description": "Set when failed",
+                    "type": "string"
+                },
+                "recipient": {
+                    "description": "Normalized JID",
+                    "type": "string"
+                },
+                "status": {
+                    "description": "sent or failed",
                     "type": "string"
                 }
             }
