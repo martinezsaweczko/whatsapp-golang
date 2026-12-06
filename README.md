@@ -237,6 +237,16 @@ curl -X POST http://localhost:9000/api/v1/notifications \
 
 The `recipient` can be an E.164 phone number or a full JID such as `34645568517@c.us` or `120363420531996267@g.us`.
 
+To send the same message to several chats, use `recipients` (up to 50; it can be combined with `recipient`, and duplicates are sent once):
+
+```bash
+curl -X POST http://localhost:9000/api/v1/notifications \
+  -H 'Content-Type: application/json' \
+  -d '{"recipients":["34645568517","120363420531996267@g.us"],"message":"Hello from the bot"}'
+```
+
+Every recipient is validated before anything is sent (one invalid entry returns 400 and sends nothing). The response lists the outcome per recipient: 202 `"status":"sent"` when all were sent, 207 `"status":"partial"` when some failed, 502 when all failed.
+
 ## Container
 
 ```bash
