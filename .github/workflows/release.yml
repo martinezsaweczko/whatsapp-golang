@@ -4,6 +4,8 @@ on:
   push:
     tags:
       - "v*.*.*"
+  # Started by whatsmeow-update.yml, always on a version tag
+  workflow_dispatch:
 
 jobs:
   release:
@@ -26,6 +28,7 @@ jobs:
             exit 1
           fi
           echo "version=$TAG" >> $GITHUB_OUTPUT
+          echo "build_time=$(git show -s --format=%cI HEAD)" >> $GITHUB_OUTPUT
           echo "Version validated: $TAG"
 
       - name: Set up Go
@@ -80,7 +83,7 @@ jobs:
           annotations: ${{ steps.meta.outputs.annotations }}
           build-args: |
             VERSION=${{ steps.tag.outputs.version }}
-            BUILD_TIME=${{ github.event.head_commit.timestamp }}
+            BUILD_TIME=${{ steps.tag.outputs.build_time }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 

@@ -9,6 +9,8 @@ on:
     branches:
       - main
       - develop
+  # Started by whatsmeow-update.yml on its own pull requests
+  workflow_dispatch:
 
 permissions:
   contents: read

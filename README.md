@@ -278,6 +278,7 @@ podman run -d --name whatsappbot \
 
 - **CI** (`.github/workflows/ci.yml`): vet, fmt, govulncheck, `go mod tidy` check, Swagger drift check, build, `go test -race` with a coverage profile, container build verification
 - **Release** (`.github/workflows/release.yml`): on tag `vX.Y.Z` — validates semver, runs tests, builds and pushes the container to `ghcr.io` with tags `vX.Y.Z`, `X.Y`, `X`, `latest`, and creates a GitHub release
+- **Weekly whatsmeow update** (`.github/workflows/whatsmeow-update.yml`): every Tuesday, opens a PR with the newest whatsmeow commit that is at least 3 days old, runs CI on it, then merges it, tags the next patch version and starts the release. If WhatsApp starts rejecting the client before that (`Client outdated (405)`), run it by hand: `gh workflow run whatsmeow-update.yml -f min_age_days=0`
 
 ```bash
 git tag v0.1.0 && git push origin v0.1.0

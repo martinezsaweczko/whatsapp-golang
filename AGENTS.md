@@ -47,6 +47,7 @@ Before committing, ALL of: `go build ./...`, `go vet ./...`, `gofmt -l .` empty,
 - CI (`.github/workflows/ci.yml`) runs on push/PR: vet, fmt, govulncheck, tidy check, build, `go test -race` through `make coverage` (writes `coverage.out` without the generated `docs` package and reports the total in the job summary), container build. On pushes to `main`, the `coverage-badge` job publishes `coverage.json` to the orphan `badges` branch for the README badge.
 - `make ci` runs the CI checks locally (all but the container build) without modifying files. The Go version comes from the `go` directive in `go.mod` in every workflow; `govulncheck` also runs weekly on `main` (`.github/workflows/vulncheck.yml`).
 - Release (`.github/workflows/release.yml`) triggers on semver tags `vX.Y.Z`: pushes container to `ghcr.io/<owner>/whatsappbot-golang` with `vX.Y.Z / X.Y / X / latest` tags and creates a GitHub release. Tag releases with `git tag vX.Y.Z` only.
+- `.github/workflows/whatsmeow-update.yml` updates whatsmeow every Tuesday and, if CI passes, merges, tags the next patch version and starts the release. The release contains everything on `main` at that point, so do not leave unreleasable work there. It starts `ci.yml` and `release.yml` through `workflow_dispatch`; keep that trigger in both. Dependabot ignores whatsmeow.
 
 ## Operational notes
 
