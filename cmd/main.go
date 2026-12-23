@@ -102,6 +102,11 @@ func main() {
 		os.Exit(1)
 	}
 
+	if err := o11.RegisterWhatsAppConnected(observabilityInst.MeterProvider, waClient.IsConnected); err != nil {
+		log.Error("WhatsApp connection metric setup error", "error", err)
+		os.Exit(1)
+	}
+
 	commandMetrics, cmdErr := o11.NewCommandMetrics(observabilityInst.MeterProvider)
 	if cmdErr != nil {
 		log.Error("Command metrics setup error", "error", cmdErr)
