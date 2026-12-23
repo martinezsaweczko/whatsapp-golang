@@ -1,6 +1,8 @@
 package o11
 
 import (
+	"context"
+
 	"go.opentelemetry.io/otel/metric"
 )
 
@@ -10,6 +12,7 @@ const (
 	MeterCommand = "whatsappbot/command"
 	MeterRepo    = "whatsappbot/repository"
 	MeterService = "whatsappbot/service"
+	MeterClient  = "whatsappbot/client"
 )
 
 // HTTPMetrics holds the RED (rate, errors, duration) instruments for HTTP servers
@@ -74,6 +77,23 @@ func NewCommandMetrics(mp metric.MeterProvider) (*CommandMetrics, error) {
 		CommandsTotal:   commandsTotal,
 		CommandDuration: commandDuration,
 	}, nil
+}
+
+// RegisterWhatsAppConnected exports the whatsapp_connected gauge: 1 while
+// connected reports true, 0 otherwise. It is read on every collection, so it
+// also covers failures that emit no event. /health does not reflect this state.
+func RegisterWhatsAppConnected(mp metric.MeterProvider, connected func() bool) error {
+	_, err := mp.Meter(MeterClient).Int64ObservableGauge("whatsapp_connected",
+		metric.WithDescription("Whether the bot is connected and logged in to WhatsApp (1) or not (0)"),
+		metric.WithInt64Callback(func(_ context.Context, o metric.Int64Observer) error {
+			var value int64
+			if connected() {
+				value = 1
+			}
+			o.Observe(value)
+			return nil
+		}))
+	return err
 }
 
 // RepoMetrics holds the instruments for repository (database) operations

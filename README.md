@@ -289,7 +289,7 @@ The coverage badge is refreshed by CI on every push to `main`: the `coverage-bad
 
 ## Observability
 
-- **Metrics** (Prometheus, internal server): `http_server_requests_total`, `http_server_request_duration_seconds`, `whatsapp_commands_total{command,result}`, `whatsapp_command_duration_seconds`, `repo_queries_total{operation,result}`, `repo_query_duration_seconds`, `external_api_{calls_total,duration_seconds}{service,target,status}` plus business counters (`kiosk_links_generated_total`, `kiosk_files_deleted_total`, `subscription_events_total`, `files_served_total`, `jwt_tokens_rejected_total`, `electricity_cache_total`, `ai_replies_total`, `channelpdf_downloads_total`, `channelpdf_saved_total`, `channelpdf_notify_total`, ...)
+- **Metrics** (Prometheus, internal server): `http_server_requests_total`, `http_server_request_duration_seconds`, `whatsapp_connected` (1 while connected and logged in, else 0), `whatsapp_commands_total{command,result}`, `whatsapp_command_duration_seconds`, `repo_queries_total{operation,result}`, `repo_query_duration_seconds`, `external_api_{calls_total,duration_seconds}{service,target,status}` plus business counters (`kiosk_links_generated_total`, `kiosk_files_deleted_total`, `subscription_events_total`, `files_served_total`, `jwt_tokens_rejected_total`, `electricity_cache_total`, `ai_replies_total`, `channelpdf_downloads_total`, `channelpdf_saved_total`, `channelpdf_notify_total`, ...)
 - **Traces**: OTLP gRPC to Tempo (`-o11-tracer-endpoint tempo:4317`), spans across HTTP → service → repository; exemplars link metrics to traces
 - **Logs**: slog text logs with `trace_id` / `span_id` injected per request/command
 
