@@ -8,6 +8,9 @@ updates:
       go-dependencies:
         patterns:
           - "*"
+    ignore:
+      # Updated by .github/workflows/whatsmeow-update.yml
+      - dependency-name: go.mau.fi/whatsmeow
 
   - package-ecosystem: github-actions
     directory: /
